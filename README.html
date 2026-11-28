@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>언리얼 엔진 5 마스터 클래스 샘플 프로젝트</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one reading column (~68ch), a tinted header band per chapter, tables for folder maps */
+:root{
+  --bg:#f5f6f8; --surface:#ffffff; --fg:#1c2130; --muted:#5b6474; --line:#d9dde6;
+  --accent:#3f4f6e; --accent-ink:#ffffff; --accent-soft:#e2e7f0;
+  --code-bg:#eef0f4; --warn-bg:#fff6e5; --warn-line:#e4b85a; --ok-bg:#e9f7ee; --ok-line:#5fb67a;
+  --font-body:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  --font-mono:"IBM Plex Mono",Consolas,"D2Coding",monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#14171e; --surface:#1c2029; --fg:#e6e9f0; --muted:#9aa3b5; --line:#2f3541;
+  --accent:#a9b8d6; --accent-ink:#10131a; --accent-soft:#28324a;
+  --code-bg:#242a35; --warn-bg:#2d2616; --warn-line:#b08a2e; --ok-bg:#16291d; --ok-line:#3f8f5a; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#14171e; --surface:#1c2029; --fg:#e6e9f0; --muted:#9aa3b5; --line:#2f3541;
+  --accent:#a9b8d6; --accent-ink:#10131a; --accent-soft:#28324a;
+  --code-bg:#242a35; --warn-bg:#2d2616; --warn-line:#b08a2e; --ok-bg:#16291d; --ok-line:#3f8f5a; color-scheme:dark}
+*{box-sizing:border-box}
+html{height:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:16px;line-height:1.65;
+  padding-block:0 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+a{color:var(--accent)}
+a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:860px;margin:0 auto}
+nav.crumbs{display:flex;flex-wrap:wrap;gap:6px 14px;padding-block:18px 0;font-size:13px;color:var(--muted)}
+nav.crumbs a{color:var(--muted);text-decoration:none}
+nav.crumbs a[aria-current]{color:var(--accent);font-weight:600}
+nav.crumbs a:hover{color:var(--accent)}
+header.band{margin-top:14px;background:var(--surface);border:1px solid var(--line);border-top:6px solid var(--accent);border-radius:10px;padding:28px 28px 24px}
+.eyebrow{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);font-weight:600;margin:0 0 8px}
+h1{font-size:clamp(26px,4vw,34px);line-height:1.25;margin:0 0 10px;text-wrap:balance;letter-spacing:-.01em}
+.lead{margin:0 0 18px;color:var(--muted);font-size:17px;max-width:65ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:13px;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font-variant-numeric:tabular-nums}
+.chip.accent{background:var(--accent-soft);border-color:transparent;color:var(--fg)}
+.chip code{background:transparent;padding:0;font-size:12.5px}
+main{display:grid;grid-template-columns:minmax(0,1fr);gap:36px;margin-top:36px}
+main>*,.part>*{min-width:0}
+section>h2{font-size:21px;margin:0 0 14px;letter-spacing:-.01em;display:flex;align-items:center;gap:10px}
+section>h2::before{content:"";width:10px;height:10px;border-radius:2px;background:var(--accent);flex:none}
+h3{font-size:16px;margin:22px 0 8px}
+p{margin:0 0 12px;max-width:72ch}
+ol.steps{margin:0;padding:0;list-style:none;display:grid;gap:10px;counter-reset:s}
+ol.steps li{display:grid;grid-template-columns:30px 1fr;gap:12px;align-items:start;counter-increment:s}
+ol.steps li::before{content:counter(s);width:28px;height:28px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-weight:600;font-size:14px;display:grid;place-items:center;font-variant-numeric:tabular-nums;margin-top:2px}
+ol.steps li p{margin:0}
+ul{margin:0 0 12px;padding-left:20px}
+li{margin:0 0 4px}
+code{font-family:var(--font-mono);font-size:.9em;background:var(--code-bg);padding:2px 5px;border-radius:4px}
+pre{font-family:var(--font-mono);font-size:13px;line-height:1.55;background:var(--code-bg);padding:14px 16px;border-radius:8px;overflow-x:auto;margin:0 0 12px;border:1px solid var(--line)}
+pre code{background:transparent;padding:0;font-size:inherit}
+.callout{border:1px solid var(--warn-line);background:var(--warn-bg);border-radius:8px;padding:14px 16px;margin:0 0 16px}
+.callout.ok{border-color:var(--ok-line);background:var(--ok-bg)}
+.callout strong{display:block;margin-bottom:4px}
+.callout p:last-child{margin:0}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{text-align:left;vertical-align:top;padding:10px 14px;border-bottom:1px solid var(--line);min-width:0}
+th{font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600;background:var(--bg)}
+tr:last-child td{border-bottom:0}
+td:first-child{white-space:nowrap;font-family:var(--font-mono);font-size:13px}
+@media (max-width:560px){td:first-child{white-space:normal}}
+.kv{display:grid;grid-template-columns:max-content 1fr;gap:6px 18px;font-size:15px}
+.kv dt{color:var(--muted)}
+.kv dd{margin:0;min-width:0}
+footer{margin-top:40px;font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:14px}
+@media (prefers-reduced-motion:no-preference){a{transition:color .15s}}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.card{display:block;text-decoration:none;color:var(--fg);background:var(--surface);border:1px solid var(--line);border-top:5px solid var(--c);border-radius:10px;padding:18px 18px 16px;min-width:0}
+.card:hover{border-color:var(--c)}
+.card .num{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--c);font-weight:600;margin:0 0 6px}
+.card h3{margin:0 0 8px;font-size:17px;line-height:1.35}
+.card p{font-size:14px;color:var(--muted);margin:0 0 12px}
+.card .chip{font-size:12px}
+
+/* per-part accent, both themes */
+.part-1{--accent:#1f5fd0;--accent-soft:#dbe6fb;--accent-ink:#fff}
+.part-2{--accent:#c2452d;--accent-soft:#fbe2dc;--accent-ink:#fff}
+.part-3{--accent:#1f8a5b;--accent-soft:#dcf3e6;--accent-ink:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .part-1{--accent:#7aa6ff;--accent-soft:#1e2f52;--accent-ink:#10131a}
+  :root:not([data-theme="light"]) .part-2{--accent:#ff8f78;--accent-soft:#4a2219;--accent-ink:#10131a}
+  :root:not([data-theme="light"]) .part-3{--accent:#5fd39a;--accent-soft:#163a2a;--accent-ink:#10131a}}
+:root[data-theme="dark"] .part-1{--accent:#7aa6ff;--accent-soft:#1e2f52;--accent-ink:#10131a}
+:root[data-theme="dark"] .part-2{--accent:#ff8f78;--accent-soft:#4a2219;--accent-ink:#10131a}
+:root[data-theme="dark"] .part-3{--accent:#5fd39a;--accent-soft:#163a2a;--accent-ink:#10131a}
+/* sticky in-page nav */
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+nav.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--bg);border-bottom:1px solid var(--line);margin:0 calc(-1 * max(16px,env(safe-area-inset-left,0px))) 0 calc(-1 * max(16px,env(safe-area-inset-right,0px)));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+nav.top .in{max-width:860px;margin:0 auto;display:flex;flex-wrap:wrap;gap:4px 18px;padding-block:12px;font-size:13.5px}
+nav.top a{color:var(--muted);text-decoration:none;font-weight:500}
+nav.top a:hover{color:var(--fg)}
+nav.top a.p1{color:#1f5fd0} nav.top a.p2{color:#c2452d} nav.top a.p3{color:#1f8a5b}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) nav.top a.p1{color:#7aa6ff} :root:not([data-theme="light"]) nav.top a.p2{color:#ff8f78} :root:not([data-theme="light"]) nav.top a.p3{color:#5fd39a}}
+:root[data-theme="dark"] nav.top a.p1{color:#7aa6ff} :root[data-theme="dark"] nav.top a.p2{color:#ff8f78} :root[data-theme="dark"] nav.top a.p3{color:#5fd39a}
+header.band{scroll-margin-top:60px}
+section{scroll-margin-top:60px}
+#license td:first-child{white-space:normal;font-family:var(--font-body);font-size:14.5px}
+/* part blocks */
+.part{display:grid;grid-template-columns:minmax(0,1fr);gap:36px;padding-top:12px}
+.part>header.band{margin-top:0}
+.part>header.band h2{font-size:clamp(24px,3.6vw,30px);line-height:1.25;margin:0 0 10px;letter-spacing:-.01em;text-wrap:balance}
+.part section>h3{font-size:19px;margin:0 0 14px;letter-spacing:-.01em;display:flex;align-items:center;gap:10px}
+.part section>h3::before{content:"";width:9px;height:9px;border-radius:2px;background:var(--accent);flex:none}
+.part h4{font-size:15.5px;margin:20px 0 8px}
+.divider{border:0;border-top:1px solid var(--line);margin:8px 0 0}
+
+.shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.shots figure{margin:0;min-width:0}
+.shots img{display:block;width:100%;max-width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:8px;border:1px solid var(--line);background:var(--surface)}
+</style>
+</head>
+<body>
+<nav class="top"><div class="in">
+  <a href="#top">개요</a>
+  <a href="#download">샘플 받기</a>
+  <a href="#open">여는 방법</a>
+  <a href="#launcher">Launcher 인식</a>
+  <a class="p1" href="#part1">Part 1</a>
+  <a class="p2" href="#part2">Part 2</a>
+  <a class="p3" href="#part3">Part 3</a>
+  <a href="#license">라이선스</a>
+</div></nav>
+<div class="wrap">
+<header class="band" id="top" style="margin-top:24px">
+  <p class="eyebrow">Unreal Engine 5.8 · 샘플 프로젝트</p>
+  <h1>언리얼 엔진 5 마스터 클래스</h1>
+  <p class="lead">《언리얼 엔진 5 마스터 클래스》의 각 파트에서 다루는 샘플 코드를 파트별 독립 프로젝트로 나눠 담았습니다. 파트마다 하나의 독립된 언리얼 프로젝트이므로, 읽고 있는 파트만 받아서 열면 됩니다.</p>
+  <div class="chips"><span class="chip">UE 5.8</span><span class="chip">C++ 프로젝트 3개</span><span class="chip">Visual Studio 2022 / 2026</span></div>
+</header>
+<main>
+<section>
+  <h2>파트 안내</h2>
+  <div class="cards">
+    <a class="card" href="#part1" style="--c:#1f5fd0">
+      <p class="num">Part 1</p>
+      <h3>블루프린트와 C++ 게임 프로그래밍</h3>
+      <p>플레이어, 적, 코인, UI, 게임모드로 이루어진 게임 루프를 블루프린트와 C++ 두 버전으로 만듭니다.</p>
+      <span class="chip accent">외부 에셋 불필요</span>
+    </a>
+    <a class="card" href="#part2" style="--c:#c2452d">
+      <p class="num">Part 2</p>
+      <h3>애니메이션과 AI</h3>
+      <p>애님 블루프린트, 블렌드 스페이스, 블랙보드와 비헤이비어 트리로 전투를 구성합니다.</p>
+      <span class="chip accent">Paragon 2종 필요 (무료)</span>
+    </a>
+    <a class="card" href="#part3" style="--c:#1f8a5b">
+      <p class="num">Part 3</p>
+      <h3>환경연출과 에디터 확장</h3>
+      <p>라이팅과 구름 그림자 등 환경 연출, Paper2D + PaperZD 2D 캐릭터, 디테일 패널 커스터마이징·메뉴 확장·에디터 모드 플러그인.</p>
+      <span class="chip accent">PaperZD 플러그인 필요 (무료)</span>
+    </a>
+  </div>
+</section>
+<section id="download">
+  <h2>샘플 받기</h2>
+  <div class="callout">
+    <strong>샘플 프로젝트는 책 구매자만 풀 수 있게 잠겨 있습니다.</strong>
+    <p>이 저장소에는 안내 페이지만 있고, 프로젝트 본체는 <b>Releases</b>에 파트별 7z 파일로 올라가 있습니다. 압축을 풀 때 책의 특정 쪽에 있는 단어 하나를 물어보며, 맞히면 자동으로 풀립니다.</p>
+  </div>
+  <ol class="steps">
+    <li><p><a href="https://www.7-zip.org/">7-Zip</a>(무료)을 설치합니다. 잠금 해제 도구가 7-Zip으로 압축을 풉니다.</p></li>
+    <li><p>이 저장소의 <b>Releases</b> 페이지에서 다음 파일을 모두 한 폴더에 내려받습니다: 필요한 파트의 <code>UE5MasterClass_Part&lt;N&gt;_&lt;버전&gt;.7z</code>, 그리고 <code>unlock.bat</code>, <code>unlock.ps1</code>, <code>unlock_data.json</code>. macOS나 Linux에서는 <code>unlock.py</code>도 함께 받습니다.</p></li>
+    <li><p><code>unlock.bat</code>를 더블클릭합니다. "책 N쪽의 M번째 단어는?" 같은 질문이 하나 나오면 책을 펴서 그 단어를 입력합니다. 띄어쓰기, 대소문자, 괄호 같은 문장부호는 무시되므로 단어만 치면 됩니다. 세 번 틀리면 종료되고, 다시 실행하면 다른 질문이 나옵니다. macOS나 Linux에서는 터미널에서 <code>python3 unlock.py</code>를 실행하면 같은 절차로 진행됩니다. 7-Zip은 macOS <code>brew install sevenzip</code>, Ubuntu <code>sudo apt install p7zip-full</code>로 설치합니다.</p></li>
+    <li><p>정답이면 같은 폴더에 <code>Chapter01</code>, <code>Chapter02</code>, <code>Chapter03</code> 폴더(Part 3 비교용 <code>Chapter03_Old</code>를 받았다면 그 폴더도)가 생기고, 각 폴더 안에 <code>bookwork_60_01.uproject</code>가 있습니다. 아래 "여는 방법"을 따르세요.</p></li>
+  </ol>
+  <p>잠금 해제 도구(<code>unlock.bat</code>, <code>unlock.ps1</code>, <code>unlock.py</code>)는 일반 텍스트 스크립트이므로 실행 전에 열어서 내용을 확인할 수 있습니다. <code>unlock_data.json</code>에는 정답이 들어 있지 않고, 정답으로만 풀 수 있게 암호화된 압축 암호가 들어 있습니다.</p>
+</section>
+<section>
+  <h2>공통 요구 사항</h2>
+  <ul>
+    <li>Unreal Engine <b>5.8</b> (Epic Games Launcher 설치본)</li>
+    <li>Visual Studio 2022 또는 2026, "Game development with C++" 워크로드. 각 프로젝트 루트의 <code>.vsconfig</code>를 Visual Studio Installer로 가져오면 필요한 구성 요소가 자동 선택됩니다.</li>
+    <li><b>프로젝트 경로에 한글·공백·특수문자가 없어야 합니다.</b> 예: <code>C:\UE\Chapter03</code>. 경로에 한글이 들어가면(예: <code>…\bookwork_git - 복사본\Chapter03</code>) 첫 컴파일에서 "bookwork_60_01 could not be compiled. Try rebuilding from source manually." 오류가 납니다. Visual Studio 컴파일러가 한글 경로의 중간 파일을 열지 못하기 때문이며, 폴더를 영문 경로로 옮기고 <code>Binaries</code>, <code>Intermediate</code>, <code>Saved</code> 폴더를 지운 뒤 다시 열면 됩니다.</li>
+  </ul>
+</section>
+<section id="open">
+  <h2>여는 방법</h2>
+  <ol class="steps">
+    <li><p>압축을 푼 파트 폴더의 <code>bookwork_60_01.uproject</code>를 더블클릭합니다.</p></li>
+    <li><p>"모듈을 다시 빌드하시겠습니까?" 창이 뜨면 <b>예</b>를 선택합니다. C++ 프로젝트이므로 최초 1회 컴파일이 필요합니다. "Missing bookwork_60_01 Modules" 창은 미리 빌드된 파일을 빼고 배포했기 때문에 뜨는 정상 동작이며, 처음 한 번만 2~5분 정도 걸립니다. 빌드에 실패했다는 메시지가 나오면 Visual Studio의 "Game development with C++" 워크로드가 있는지 확인한 뒤, <code>.uproject</code>를 우클릭해 <b>Generate Visual Studio project files</b>를 실행하고 Visual Studio에서 <b>Development Editor</b> 구성으로 빌드한 다음 다시 여세요.</p></li>
+    <li><p>파트 2와 3은 외부 에셋 준비가 먼저 필요합니다. 아래 각 파트 항목의 안내를 따르세요. Epic Games Launcher가 이 프로젝트를 인식하게 하는 방법은 바로 다음 항목에 있습니다.</p></li>
+  </ol>
+</section>
+<section id="launcher">
+  <h2>Fab 에셋을 넣기 전에: Epic Games Launcher에서 프로젝트 인식시키기</h2>
+  <div class="callout">
+    <strong>Launcher는 정해진 폴더의 바로 아래 한 단계만 검색합니다.</strong>
+    <p>Fab 에셋의 <b>프로젝트에 추가</b>는 "내 프로젝트" 목록에 있는 프로젝트만 선택할 수 있는데, 에디터에서 프로젝트를 열어 보는 것만으로는 이 목록에 추가되지 않습니다. 검색 폴더는 <code>문서\Unreal Projects</code>와, 에디터의 <b>새 프로젝트</b>로 프로젝트를 만든 적이 있는 폴더뿐입니다. <code>저장소\Chapter02\bookwork_60_01.uproject</code>처럼 두 단계 아래에 있으면 찾지 못합니다.</p>
+  </div>
+  <h3>방법 A. 파트 폴더를 <code>문서\Unreal Projects</code> 바로 아래로 옮기기 (가장 간단)</h3>
+  <ol class="steps">
+    <li><p>압축을 푼 뒤 파트 폴더(<code>Chapter02</code> 등)를 통째로 <code>문서\Unreal Projects\Chapter02</code>처럼 옮기거나 복사합니다. 결과: <code>문서\Unreal Projects\Chapter02\bookwork_60_01.uproject</code></p></li>
+    <li><p>Launcher를 완전히 종료(트레이 아이콘 우클릭 › 종료)한 뒤 다시 실행합니다.</p></li>
+    <li><p><b>언리얼 엔진 › 라이브러리 › 내 프로젝트</b>에 타일이 보이면 됩니다. 타일에 마우스를 올리면 경로가 표시되므로 올바른 폴더인지 확인하세요.</p></li>
+  </ol>
+  <h3>방법 B. 저장소 폴더를 검색 대상으로 등록하기 (저장소 위치를 바꾸고 싶지 않을 때)</h3>
+  <ol class="steps">
+    <li><p>Launcher에서 UE 5.8을 실행하고, 프로젝트 브라우저에서 아무 템플릿(빈 프로젝트)이나 고른 뒤 <b>프로젝트 위치</b>를 저장소 폴더(<code>Chapter01</code>~<code>Chapter03</code>이 들어 있는 폴더)로 지정해 임시 프로젝트를 하나 만듭니다.</p></li>
+    <li><p>에디터가 열리면 닫습니다. 이 과정에서 그 폴더가 Launcher의 검색 대상에 등록됩니다.</p></li>
+    <li><p>Launcher를 완전히 종료한 뒤 다시 실행하면 같은 폴더 바로 아래의 Chapter01~03이 모두 내 프로젝트에 나타납니다. 임시 프로젝트 폴더는 삭제해도 됩니다.</p></li>
+  </ol>
+  <h3>이후 Fab 에셋 추가</h3>
+  <p>내 프로젝트에 타일이 보이면 Fab 라이브러리의 <b>프로젝트에 추가</b>에서 이 프로젝트를 선택할 수 있습니다. 세 파트 프로젝트는 파일 이름이 모두 <code>bookwork_60_01</code>이므로, 같은 이름이 여러 개 보이면 마우스를 올려 경로로 구분하세요. 다른 파트에 잘못 추가했다면 그 프로젝트의 <code>Content/</code> 아래 생긴 에셋 폴더를 이 프로젝트의 <code>Content/</code>로 복사하면 됩니다. 경로만 같으면 그대로 동작합니다.</p>
+  <p>Fab 에셋은 Launcher가 프로젝트 폴더의 <code>Content/</code>에 직접 파일을 복사하는 방식이므로, 추가 중에는 에디터를 닫아 두는 편이 안전합니다. 이 절차는 Part 2의 Paragon 캐릭터와 Part 3의 선택 에셋을 추가할 때 필요하며, Part 3의 PaperZD는 <b>엔진에 설치</b> 방식이라 필요 없습니다.</p>
+</section>
+<section>
+  <h2>외부 에셋을 저장소에 넣지 않은 이유</h2>
+  <p>Fab(구 마켓플레이스)에서 받은 에셋은 라이선스상 다른 사람에게 재배포할 수 없습니다. 또한 Paragon 캐릭터 팩은 합쳐서 5 GB가 넘어 Git 저장소에 담기에도 적합하지 않습니다.</p>
+  <p>그래서 이 저장소에는 책에서 직접 작성한 에셋과 코드만 포함하고, 외부 에셋은 각 독자가 자신의 Epic 계정으로 받아 프로젝트에 추가하도록 안내합니다. 추가하기만 하면 경로가 그대로 맞물리도록 폴더 구조를 유지했습니다.</p>
+</section>
+<section>
+  <h2>프로젝트 이름에 대해</h2>
+  <p>세 프로젝트 모두 내부 모듈 이름이 <code>bookwork_60_01</code>입니다. 블루프린트 에셋이 C++ 클래스를 <code>/Script/bookwork_60_01.클래스명</code> 형태로 참조하고 있어서, 모듈 이름을 바꾸면 모든 에셋의 참조가 깨지기 때문에 그대로 두었습니다. 폴더 이름(Chapter01~03)으로 구분하시면 됩니다.</p>
+</section>
+<section id="license">
+  <h2>라이선스</h2>
+  <div class="tablewrap"><table><thead><tr><th>대상</th><th>라이선스</th></tr></thead><tbody>
+    <tr><td>샘플 프로젝트 (Releases의 7z 안의 모든 파일)</td><td>책 구매자 학습용 라이선스. 학습 목적의 열람·실행·수정과, 코드 일부를 자신의 프로젝트에 쓰는 것은 허용. 전체나 상당 부분의 재배포, 잠금 해제 정답 공유, 다른 교재·강의 자료로의 재사용은 금지.</td></tr>
+    <tr><td>저장소 공개 파일 (안내 페이지, 이미지)과 Releases의 잠금 해제 도구</td><td>MIT 라이선스</td></tr>
+  </tbody></table></div>
+  <p style="margin-top:12px">전문은 저장소의 <code>LICENSE.md</code>에 있으며, 같은 내용이 각 7z 안에도 들어 있습니다. Epic Games 제공 콘텐츠와 Fab 에셋은 각각 Unreal Engine EULA와 Fab 라이선스를 따릅니다.</p>
+</section>
+<hr class="divider">
+<section class="part part-1" id="part1">
+<header class="band">
+  <p class="eyebrow">언리얼 엔진 5 마스터 클래스 · Part 1</p>
+  <h2>블루프린트와 C++ 게임 프로그래밍</h2>
+  <p class="lead">플레이어, 적, 코인, 총알, UI, 게임모드로 이루어진 작은 게임을 블루프린트 버전과 C++ 버전으로 각각 만듭니다. 외부 에셋 없이 바로 열립니다.</p>
+  <div class="chips"><span class="chip">UE 5.8</span><span class="chip">C++ 프로젝트</span><span class="chip accent">외부 에셋 불필요</span><span class="chip">시작 레벨 <code>LV_Game</code></span><span class="chip">게임 인스턴스 <code>BP_MyGameInstance</code></span></div>
+</header>
+<div class="shots">
+    <figure><img src="images/part1_01.jpg" alt="Part 1 화면 1" loading="lazy"></figure>
+    <figure><img src="images/part1_02.jpg" alt="Part 1 화면 2" loading="lazy"></figure>
+</div>
+<section>
+  <h3>폴더 구성</h3>
+  <div class="tablewrap"><table><thead><tr><th>경로</th><th>설명</th></tr></thead><tbody><tr><td>Content/Chapter01/Blueprint/</td><td>블루프린트 버전. <code>LV_Title</code>(타이틀), <code>LV_Game</code>(게임) 레벨과 BP_Player, BP_Enemy, BP_Coin, BP_Bullet, 게임모드·컨트롤러·스테이트, WBP_* UI 위젯, 레벨 테이블(DT_LevelTable)</td></tr><tr><td>Content/Chapter01/Cpp/</td><td>같은 게임의 C++ 버전. <code>CPPTestMap</code> 레벨과 C++ 클래스를 부모로 하는 BP_*Obj 블루프린트, WBP_CPP_* 위젯</td></tr><tr><td>Content/Chapter01/IA_*, IMC_Player</td><td>Enhanced Input 액션(이동·점프·발사·카메라)과 매핑 컨텍스트</td></tr><tr><td>Content/__ExternalActors__/, __ExternalObjects__/</td><td>레벨이 OFPA(One File Per Actor) 방식으로 저장되어 생긴 액터 파일입니다. 레벨과 한 몸이므로 지우면 안 됩니다.</td></tr><tr><td>Source/bookwork_60_01/</td><td>C++ 소스. PlayerObj, EnemyObj, CoinObj, BulletObj, HealthComponent, MyGameMode, MyPlayerController, MyGameInstance, MyGameState, MyPlayerState, UIManager, 위젯 베이스 클래스(Hud / GameOver / GameClear / StageClear), GameStructInfo</td></tr></tbody></table></div>
+</section>
+<section>
+  <h3>시작 레벨</h3>
+  <dl class="kv">
+    <dt>에디터 시작 레벨</dt><dd><code>/Game/Chapter01/Blueprint/LV_Game</code></dd>
+    <dt>게임 기본 레벨</dt><dd><code>/Game/Chapter01/Blueprint/LV_Title</code></dd>
+    <dt>C++ 버전</dt><dd><code>Content/Chapter01/Cpp/CPPTestMap</code>을 열어 실행합니다.</dd>
+  </dl>
+</section>
+<section>
+  <h3>게임 인스턴스 클래스 설정 (중요)</h3>
+  <div class="callout">
+    <strong>블루프린트 버전과 C++ 버전은 서로 다른 게임 인스턴스 클래스를 사용합니다.</strong>
+    <p>게임 인스턴스는 프로젝트 전체에 하나만 지정할 수 있으므로 보려는 버전에 맞춰 바꿔야 합니다. 맞지 않으면 게임모드와 UI 매니저의 캐스팅이 실패해 점수·스테이지 정보가 동작하지 않습니다.</p>
+  </div>
+  <p><b>편집 › 프로젝트 세팅 › 맵 &amp; 모드 › Game Instance › 게임 인스턴스 클래스</b></p>
+  <div class="tablewrap"><table><thead><tr><th>보려는 버전</th><th>게임 인스턴스 클래스</th><th>레벨</th></tr></thead><tbody>
+    <tr><td>블루프린트 (기본값)</td><td><code>BP_MyGameInstance</code></td><td><code>LV_Title</code>, <code>LV_Game</code></td></tr>
+    <tr><td>C++</td><td><code>MyGameInstance</code></td><td><code>CPPTestMap</code></td></tr>
+  </tbody></table></div>
+  <ul style="margin-top:14px">
+    <li>이 프로젝트는 <b><code>BP_MyGameInstance</code>가 기본값</b>으로 설정되어 있습니다. 블루프린트 버전은 그대로 열어 실행하면 됩니다.</li>
+    <li>C++ 버전(<code>CPPTestMap</code>)을 실행할 때는 위 설정을 <code>MyGameInstance</code>(C++ 클래스)로 바꾼 뒤 플레이하세요.</li>
+    <li>게임모드는 각 레벨의 월드 세팅에서 따로 지정되어 있어 바꿀 필요가 없습니다. <code>LV_Game</code>은 <code>BP_MyGameMode</code>, <code>CPPTestMap</code>은 <code>BP_GameModeObj</code>를 사용합니다.</li>
+  </ul>
+  <p>같은 내용이 <code>Config/DefaultEngine.ini</code>에는 다음과 같이 들어 있습니다.</p>
+  <pre><code>[/Script/EngineSettings.GameMapsSettings]
+GameInstanceClass=/Game/Chapter01/Blueprint/BP_MyGameInstance.BP_MyGameInstance_C
+; C++ 버전일 때:
+; GameInstanceClass=/Script/bookwork_60_01.MyGameInstance</code></pre>
+</section>
+</section>
+<hr class="divider">
+<section class="part part-2" id="part2">
+<header class="band">
+  <p class="eyebrow">언리얼 엔진 5 마스터 클래스 · Part 2</p>
+  <h2>애니메이션과 AI</h2>
+  <p class="lead">애님 블루프린트와 블렌드 스페이스로 캐릭터를 움직이고, 블랙보드와 비헤이비어 트리로 적 AI를 만들어 전투를 구성합니다.</p>
+  <div class="chips"><span class="chip">UE 5.8</span><span class="chip">C++ 프로젝트</span><span class="chip accent">외부 에셋 필요: Paragon 2종 (무료)</span><span class="chip">시작 레벨 <code>FightMap</code></span></div>
+</header>
+<div class="shots">
+    <figure><img src="images/part2_01.png" alt="Part 2 화면 1" loading="lazy"></figure>
+    <figure><img src="images/part2_02.png" alt="Part 2 화면 2" loading="lazy"></figure>
+</div>
+<section>
+  <h3>외부 에셋 추가 (필수)</h3>
+  <div class="callout">
+    <strong>저장소에 Paragon 캐릭터가 들어 있지 않습니다.</strong>
+    <p>Epic이 무료로 배포하는 <b>Paragon: Greystone</b>과 <b>Paragon: Morigesh</b>를 사용합니다. 라이선스상 재배포가 안 되고 두 팩을 합치면 5 GB가 넘기 때문에, 아래 절차대로 직접 추가해야 캐릭터가 보입니다.</p>
+  </div>
+  <ol class="steps">
+    <li><p>Epic Games Launcher 또는 <a href="https://www.fab.com">Fab</a>에서 <b>Paragon: Greystone</b>, <b>Paragon: Morigesh</b>를 라이브러리에 추가합니다. 둘 다 무료입니다.</p></li>
+    <li><p>Launcher의 <b>라이브러리 › Fab 라이브러리</b>에서 각 팩의 <b>프로젝트에 추가</b>를 누르고 이 프로젝트(<code>bookwork_60_01</code>)를 선택합니다. 목록에 프로젝트가 없으면 <a href="#launcher">Launcher에서 프로젝트 인식시키기</a>를 먼저 따르세요. 엔진 버전 목록에 5.8이 없으면 "모든 프로젝트 표시"를 켜거나 가장 최신 버전을 고릅니다. 애니메이션과 메시는 버전이 달라도 그대로 열립니다.</p></li>
+    <li><p>추가가 끝나면 <code>Content/ParagonGreystone/</code>, <code>Content/ParagonMorigesh/</code> 폴더가 생깁니다. 두 폴더는 <code>.gitignore</code>에 들어 있어 커밋되지 않습니다.</p></li>
+    <li><p><code>bookwork_60_01.uproject</code>를 열고 <code>Content/chap2/FightMap</code>을 실행합니다.</p></li>
+  </ol>
+  <h4>실제로 참조하는 에셋 22개</h4>
+  <p>전체 팩 대신 아래 파일만 같은 경로에 복사해도 동작합니다. 스켈레탈 메시가 참조하는 머티리얼과 텍스처는 "프로젝트에 추가"를 쓰면 함께 들어오고, 직접 복사할 때는 메시 에셋을 우클릭하고 <b>레퍼런스 뷰어</b>로 의존 에셋까지 함께 복사하세요.</p>
+  <pre><code>/Game/ParagonGreystone/Characters/Heroes/Greystone/Meshes/Greystone
+/Game/ParagonGreystone/Characters/Heroes/Greystone/Meshes/Greystone_Skeleton
+/Game/ParagonGreystone/Characters/Heroes/Greystone/Animations/HitReact_Front
+/Game/ParagonGreystone/Characters/Heroes/Greystone/Animations/Jog_Fwd
+/Game/ParagonGreystone/Characters/Heroes/Greystone/Animations/Jog_Bwd
+/Game/ParagonGreystone/Characters/Heroes/Greystone/Animations/Jog_Left
+/Game/ParagonGreystone/Characters/Heroes/Greystone/Animations/Jog_Right
+/Game/ParagonGreystone/Characters/Heroes/Greystone/Animations/Jump_Start
+/Game/ParagonGreystone/Characters/Heroes/Greystone/Animations/Jump_Fall
+/Game/ParagonGreystone/Characters/Heroes/Greystone/Animations/Jump_Land
+/Game/ParagonGreystone/Characters/Heroes/Greystone/Animations/TravelMode_Fwd
+/Game/ParagonGreystone/Characters/Heroes/Greystone/Animations/TravelMode_Bwd
+/Game/ParagonGreystone/Characters/Heroes/Greystone/Animations/TravelMode_Left
+/Game/ParagonGreystone/Characters/Heroes/Greystone/Animations/TravelMode_Right
+/Game/ParagonMorigesh/Characters/Heroes/Morigesh/Meshes/Morigesh
+/Game/ParagonMorigesh/Characters/Heroes/Morigesh/Meshes/Morigesh_Skeleton
+/Game/ParagonMorigesh/Characters/Heroes/Morigesh/Animations/Idle
+/Game/ParagonMorigesh/Characters/Heroes/Morigesh/Animations/Jog_Fwd
+/Game/ParagonMorigesh/Characters/Heroes/Morigesh/Animations/Jog_Bwd
+/Game/ParagonMorigesh/Characters/Heroes/Morigesh/Animations/Jog_Left
+/Game/ParagonMorigesh/Characters/Heroes/Morigesh/Animations/Jog_Right
+/Game/ParagonMorigesh/Characters/Heroes/Morigesh/Animations/Sprint</code></pre>
+</section>
+<section>
+  <h3>폴더 구성</h3>
+  <div class="tablewrap"><table><thead><tr><th>경로</th><th>설명</th></tr></thead><tbody><tr><td>Content/chap2/FightMap</td><td>전투 레벨 (시작 레벨)</td></tr><tr><td>Content/chap2/BP_FightGameMode</td><td>이 레벨의 게임모드</td></tr><tr><td>Content/chap2/hero/</td><td>플레이어 캐릭터(BP_Character), 애님 블루프린트(ABP_Character), 블렌드 스페이스(BS_Normal), 콤보 공격·피격 애니메이션과 몽타주</td></tr><tr><td>Content/chap2/enemy/</td><td>적 캐릭터(BP_Enemy), AI 컨트롤러, 블랙보드(BB_Enemy), 비헤이비어 트리(BT_Enemy), BTTask_* / BTDecorator_* 노드, HP 바 위젯(WBP_HpBar)</td></tr><tr><td>Content/chap2/mixamo/, chap2/Beta_*, Idle*</td><td>Mixamo에서 가져온 캐릭터와 리타게팅 예제</td></tr><tr><td>Content/Chapter01/IA_*, IMC_Player</td><td>파트 1에서 만든 Enhanced Input 에셋을 그대로 재사용합니다. 플레이어 캐릭터가 이 경로를 참조하므로 폴더 이름을 바꾸면 안 됩니다.</td></tr><tr><td>Source/bookwork_60_01/</td><td>파트 1과 같은 C++ 모듈. 레벨과 블루프린트가 일부 클래스(게임 인스턴스 등)를 참조하므로 포함되어 있습니다.</td></tr></tbody></table></div>
+</section>
+<section>
+  <h3>시작 레벨</h3>
+  <dl class="kv">
+    <dt>에디터 시작 레벨</dt><dd><code>/Game/chap2/FightMap</code></dd>
+    <dt>게임 기본 레벨</dt><dd><code>/Game/chap2/FightMap</code></dd>
+  </dl>
+</section>
+</section>
+<hr class="divider">
+<section class="part part-3" id="part3">
+<header class="band">
+  <p class="eyebrow">언리얼 엔진 5 마스터 클래스 · Part 3</p>
+  <h2>환경연출과 에디터 확장</h2>
+  <p class="lead">라이팅과 구름 그림자 같은 환경 연출, Paper2D·PaperZD 2D 캐릭터, 그리고 디테일 패널 커스터마이징·메뉴 확장·에디터 모드 플러그인으로 에디터 자체를 확장하는 방법을 다룹니다.</p>
+  <div class="chips"><span class="chip">UE 5.8</span><span class="chip">C++ + 에디터 모듈</span><span class="chip accent">플러그인 필요: PaperZD (무료)</span><span class="chip">시작 레벨 <code>LV_Chap03Lv01</code></span></div>
+</header>
+<div class="shots">
+    <figure><img src="images/part3_01.png" alt="Part 3 화면 1" loading="lazy"></figure>
+    <figure><img src="images/part3_02.png" alt="Part 3 화면 2" loading="lazy"></figure>
+</div>
+<section>
+  <h3>외부 플러그인과 에셋 준비</h3>
+  <h4>필수: PaperZD 플러그인</h4>
+  <ol class="steps">
+    <li><p>Fab 또는 Epic Games Launcher에서 <b>PaperZD</b>(무료)를 라이브러리에 추가합니다.</p></li>
+    <li><p>Launcher의 <b>라이브러리 › Fab 라이브러리</b>에서 PaperZD의 <b>엔진에 설치</b>를 누르고 5.8을 선택합니다.</p></li>
+    <li><p><code>bookwork_60_01.uproject</code>를 엽니다. 플러그인은 <code>.uproject</code>에 이미 등록되어 있어 자동으로 활성화됩니다.</p></li>
+  </ol>
+  <div class="callout">
+    <strong>플러그인이 없으면</strong>
+    <p>프로젝트를 열 때 "PaperZD 플러그인을 찾을 수 없습니다" 경고가 뜨고, 스프라이트 캐릭터의 애님 블루프린트가 열리지 않습니다.</p>
+  </div>
+  <h4>선택: 장식용 에셋</h4>
+  <div class="callout ok">
+    <strong>없어도 예제는 동작합니다.</strong>
+    <p>아래 두 팩은 저장소에 포함하지 않았고(Fab 팩을 추가하려면 <a href="#launcher">Launcher에서 프로젝트 인식시키기</a> 참고) <code>.gitignore</code>에도 넣어 두었습니다. 없으면 해당 머티리얼 자리만 기본(회색) 머티리얼로 보일 뿐입니다.</p>
+  </div>
+  <div class="tablewrap"><table><thead><tr><th>팩</th><th>사용처</th><th>비고</th></tr></thead><tbody><tr><td>Starter Content (엔진 기본 제공)</td><td><code>chapter3_Light/EmptyLevelTest</code> 레벨의 바닥·벽·구체</td><td>콘텐츠 브라우저 <b>추가 › 기능 또는 콘텐츠 팩 추가 › 콘텐츠 팩 › Starter Content</b></td></tr><tr><td>Top-Down Shadow (Fab)</td><td><code>LV_Chap03Lv01</code> 레벨의 구름 그림자 머티리얼 1개</td><td>선택</td></tr></tbody></table></div>
+</section>
+<section>
+  <h3>폴더 구성</h3>
+  <div class="tablewrap"><table><thead><tr><th>경로</th><th>설명</th></tr></thead><tbody><tr><td>Content/chapter3/LV_Chap03Lv01</td><td>2D 게임 메인 레벨 (시작 레벨)</td></tr><tr><td>Content/chapter3/sprite/</td><td>스프라이트 캐릭터(2DCharacterTest, min)와 PaperZD 애님 시퀀스</td></tr><tr><td>Content/Chapter01/IA_*, IMC_Player</td><td>파트 1의 Enhanced Input 에셋 재사용. 2D 캐릭터 블루프린트(BP_2DCharacter, BP_Min)가 참조하므로 경로를 바꾸면 안 됩니다.</td></tr><tr><td>Content/chapter3/tiles/</td><td>타일 메시와 머티리얼. 에디터 모드 플러그인(GridTileDrawEditor)이 사용</td></tr><tr><td>Config/DefaultGridTileToolEditor.ini</td><td>에디터 모드 플러그인의 <b>Auto Tile Map Setting</b> 기본값(타일 메시 6종: 1x1 · Top · Corner · One Side · Two Side · Three Side, 풀·나무 메시, 그리드 크기). 설정 클래스가 <code>config = GridTileToolEditor</code>이므로 <code>DefaultEditor.ini</code>가 아니라 이 파일에서 읽습니다. 에디터의 Project Settings에서 값을 바꾸면 <code>Saved/Config/</code> 아래 사본에 저장됩니다.</td></tr><tr><td>Content/chapter3_editor/EUW/</td><td>에디터 유틸리티 위젯과 에셋 액션 유틸리티(스프라이트 텍스처 설정 자동화)</td></tr><tr><td>Content/chapter3_Light/</td><td>라이팅 테스트 레벨</td></tr><tr><td>Source/bookwork_60_01/public/</td><td><code>SpawnerActor</code>, <code>StatRange</code>: 에디터 커스터마이징 대상이 되는 런타임 클래스와 구조체</td></tr><tr><td>Source/bookwork_60_01Editor/</td><td>에디터 모듈. 디테일 패널 커스터마이징(AreaSpawnerDetails, StatRangeCustomization), 메뉴·툴바 확장(MyGameEditorCommands, MenuStyle)</td></tr><tr><td>Plugins/GridTileDrawEditor/</td><td>격자 타일을 그리는 에디터 모드 플러그인 (완성본). 타일 데이터 클래스(<code>AAutoTilemap</code>, <code>UAutoTileConfig</code>)는 Runtime 모듈 <code>GridTileDraw</code>, 에디터 모드와 툴 UI는 Editor 모듈 <code>GridTileDrawEditor</code>로 나뉘어 있어 독립형 실행과 패키징에서도 타일이 로드됩니다. 나누기 전 버전은 <code>Chapter03_Old</code> 프로젝트에 있습니다.</td></tr><tr><td>Plugins/TestEditor/, Plugins/sampletest/</td><td>에디터 모드 플러그인 템플릿을 생성한 직후의 상태. 플러그인 구조를 설명할 때 사용</td></tr></tbody></table></div>
+</section>
+<section>
+  <h3>Chapter03_Old — 플러그인을 나누기 전 버전</h3>
+  <p><code>UE5MasterClass_Part3_Old_&lt;버전&gt;.7z</code>를 함께 받으면 <code>Chapter03_Old</code> 프로젝트가 생깁니다. <code>Chapter03</code>과 같은 프로젝트지만 <code>GridTileDrawEditor</code> 플러그인이 책 본문에서 처음 만든 상태(Editor 모듈 하나)입니다. 에디터 PIE에서는 정상이지만 <b>독립형 게임</b>으로 <code>LV_Chap03Lv01</code>을 실행하면 바닥 타일이 사라지고 캐릭터가 떨어집니다. Editor 모듈은 <code>-game</code> 실행과 패키징 빌드에서 로드되지 않기 때문입니다. <code>Chapter03</code>은 타일 데이터 클래스를 Runtime 모듈 <code>GridTileDraw</code>로 옮겨 이 문제를 고친 버전이며, 두 폴더를 나란히 비교하면 무엇이 바뀌었는지 볼 수 있습니다. 원인과 수정 과정의 자세한 설명은 책 본문을 참고하세요.</p>
+</section>
+<section>
+  <h3>시작 레벨</h3>
+  <dl class="kv">
+    <dt>에디터 시작 레벨</dt><dd><code>/Game/chapter3/LV_Chap03Lv01</code></dd>
+    <dt>게임 기본 레벨</dt><dd><code>/Game/chapter3/LV_Chap03Lv01</code></dd>
+  </dl>
+</section>
+</section>
+</main>
+<footer>《언리얼 엔진 5 마스터 클래스》 샘플 저장소 안내 페이지. 프로젝트 본체는 Releases 에서 받고 <code>unlock.bat</code>(macOS/Linux는 <code>unlock.py</code>)로 풉니다.</footer>
+</div>
+</body>
+</html>

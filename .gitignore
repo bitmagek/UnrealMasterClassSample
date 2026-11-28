@@ -1,0 +1,36 @@
+# ---- Unreal Engine generated / cache ----
+Binaries/
+DerivedDataCache/
+Intermediate/
+Saved/
+Build/
+Plugins/**/Binaries/
+Plugins/**/Intermediate/
+
+# ---- Visual Studio / IDE ----
+.vs/
+*.sln
+*.slnx
+*.suo
+*.opensdf
+*.sdf
+*.VC.db
+*.VC.opendb
+*.xcodeproj
+*.xcworkspace
+.idea/
+*.code-workspace
+
+# ---- misc ----
+*.log
+UpgradeLog*.htm
+Thumbs.db
+.DS_Store
+
+# ---- Public repo = guide pages only ----
+# 프로젝트 본체(Content/Source/Config/Plugins/.uproject)는 커밋하지 않고,
+# tools\pack_parts.ps1 로 암호 7z를 만들어 GitHub Releases 에 올립니다.
+Chapter0*/
+dist/
+# 정답이 들어 있는 비공개 질문 파일 (unlock_data.json 만 공개)
+tools/questions.json
